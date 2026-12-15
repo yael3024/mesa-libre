@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mesa Libre | Restaurantes de Querétaro</title>
+<meta name="description" content="Compara restaurantes de Querétaro por ocupación estimada, precio, calificación y cercanía.">
+<link rel="icon" href="/static/img/favicon.png">
+<link rel="preload" href="/static/vendor/fonts/figtree-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="/static/vendor/markercluster/MarkerCluster.css">
+<link rel="stylesheet" href="/static/css/estilos.css">
+<script defer src="/static/vendor/leaflet/leaflet.js"></script>
+<script defer src="/static/vendor/markercluster/leaflet.markercluster.js"></script>
+<script defer src="/static/vendor/plotly-cartesian.min.js"></script>
+<script type="module" src="/static/js/app.js"></script>
+</head>
+<body data-vista="mapa">
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<header class="cabecera">
+  <div class="cabecera-fila">
+    <div class="marca">
+      <img src="/static/img/pin.png" alt="" width="44" height="56">
+      <div><h1>Mesa Libre</h1><p>Restaurantes de Querétaro</p></div>
+    </div>
+    <label class="buscador">
+      <span class="oculto">Buscar restaurante</span>
+      <svg aria-hidden="true"><use href="#i-buscar"/></svg>
+      <input id="buscar" type="search" placeholder="Buscar restaurante, zona o cocina" autocomplete="off" maxlength="80">
+    </label>
+    <label class="ubicacion">
+      <span class="oculto">Tu punto de partida</span>
+      <svg aria-hidden="true"><use href="#i-pin"/></svg>
+      <select id="ubicacion">
+        <option value="">Sin punto de partida</option>
+        <option value="gps">Mi ubicación</option>
+        <option value="mapa">Elegir en el mapa</option>
+        <optgroup label="Desde una zona" id="ubicacion-zonas"></optgroup>
+      </select>
+    </label>
+  </div>
+  <div class="cabecera-fila segunda">
+    <fieldset class="momentos" id="momentos"><legend class="oculto">Momento del día</legend></fieldset>
+  </div>
+  <svg class="acueducto" aria-hidden="true" preserveAspectRatio="xMaxYMax slice">
+    <defs><pattern id="arcos" width="40" height="46" patternUnits="userSpaceOnUse">
+      <path d="M0 4H40M0 9H40M4 46V25a16 16 0 0 1 32 0V46M8 46V26a12 12 0 0 1 24 0V46M0 25h4M36 25h4M0 33h4M36 33h4M0 41h4M36 41h4M20 9v4M11 10.5l2 4M29 10.5l-2 4" fill="none" stroke="currentColor" stroke-width="1"/>
+    </pattern></defs>
+    <rect width="100%" height="46" fill="url(#arcos)"/>
+  </svg>
+</header>
+
+<nav class="vistas" aria-label="Vista">
+  <button type="button" data-vista="mapa" aria-pressed="true">Mapa</button>
+  <button type="button" data-vista="lista" aria-pressed="false">Lista</button>
+  <button type="button" data-vista="analisis" aria-pressed="false">Análisis</button>
+  <button type="button" id="abrir-filtros">Filtros <b id="n-filtros-movil"></b></button>
+</nav>
+
+<div id="aviso" class="aviso" role="status" hidden></div>
+
+<div class="marco">
+  <aside class="filtros" id="filtros" aria-label="Filtros">
+    <div class="filtros-titulo"><h2>Filtros</h2>
+      <button type="button" class="enlace" id="limpiar" disabled>Limpiar</button>
+      <button type="button" class="icono cerrar-filtros" id="cerrar-filtros" aria-label="Cerrar filtros"><svg><use href="#i-cerrar"/></svg></button>
+    </div>
+    <label class="casilla"><input type="checkbox" id="solo-favoritos"><span>Solo mis favoritos</span><small id="n-favoritos">0</small></label>
+    <label class="casilla"><input type="checkbox" id="area-visible"><span>Solo el área visible del mapa</span></label>
+    <fieldset><legend>Ocupación</legend><div id="f-niveles"></div></fieldset>
+    <fieldset><legend>Precio promedio (MXN)</legend>
+      <div class="rango"><label><span>Desde</span><input type="number" id="precio-min" min="0" step="10" inputmode="numeric"></label>
+      <label><span>Hasta</span><input type="number" id="precio-max" min="0" step="10" inputmode="numeric"></label></div></fieldset>
+    <fieldset><legend>Calificación mínima</legend>
+      <select id="calif-min" aria-label="Calificación mínima"><option value="">Cualquiera</option><option value="4.3">4.3 o más</option><option value="4.5">4.5 o más</option><option value="4.6">4.6 o más</option><option value="4.7">4.7 o más</option></select></fieldset>
+    <fieldset id="f-distancia" disabled><legend>Distancia máxima</legend>
+      <input type="range" id="dist-max" aria-label="Distancia máxima en kilómetros" min="1" max="20" step="1" value="20" aria-describedby="dist-texto"><p id="dist-texto" class="nota">Elige un punto de partida para usarla.</p></fieldset>
+    <fieldset><legend>Tipo de cocina</legend><div id="f-cocinas"></div></fieldset>
+    <fieldset><legend>Municipio</legend><div id="f-municipios"></div><p class="nota" id="cobertura"></p></fieldset>
+    <fieldset><legend>Zona</legend><div id="f-zonas" class="lista-larga"></div></fieldset>
+    <button type="button" class="boton ver-resultados" id="ver-resultados">Ver resultados</button>
+  </aside>
+
+  <main id="contenido">
+    <p class="procedencia"><svg aria-hidden="true"><use href="#i-info"/></svg><span id="procedencia"></span></p>
+    <section class="kpis" id="kpis" aria-label="Indicadores" aria-live="polite"></section>
+
+    <div class="explorar">
+      <section class="mapa-caja" aria-label="Mapa de restaurantes">
+        <div id="mapa"></div>
+        <div class="mapa-ayuda" id="mapa-ayuda" hidden>Haz clic en el mapa para fijar tu punto de partida <button type="button" class="enlace" id="cancelar-punto">Cancelar</button></div>
+      </section>
+      <section class="lateral">
+        <div class="pestanas" role="tablist" aria-label="Panel lateral">
+          <button type="button" role="tab" id="t-rec" aria-controls="p-rec" aria-selected="true">Recomendados</button>
+          <button type="button" role="tab" id="t-det" aria-controls="p-det" aria-selected="false" tabindex="-1">Detalle</button>
+        </div>
+        <div role="tabpanel" id="p-rec" aria-labelledby="t-rec" class="panel">
+          <fieldset class="perfiles" id="perfiles"><legend>¿Qué es más importante para ti?</legend></fieldset>
+          <details class="pesos"><summary>Cocina preferida y pesos</summary>
+            <label class="campo"><span>Cocina preferida</span><select id="cocina-preferida"><option value="">Sin preferencia</option></select></label>
+            <div id="pesos"></div></details>
+          <ol id="recomendados" class="recomendados"></ol>
+          <p class="nota" id="rec-nota"></p>
+        </div>
+        <div role="tabpanel" id="p-det" aria-labelledby="t-det" class="panel" hidden></div>
+      </section>
+    </div>
+
+    <section class="resultados" aria-labelledby="h-resultados">
+      <div class="seccion-titulo"><h2 id="h-resultados">Restaurantes</h2>
+        <label class="campo enlinea"><span>Ordenar por</span><select id="orden">
+          <option value="ocupacion">Menor ocupación</option><option value="calificacion">Mejor calificación</option>
+          <option value="precio">Menor precio</option><option value="resenas">Más reseñas</option>
+          <option value="distancia" disabled>Más cercanos</option><option value="nombre">Nombre</option></select></label></div>
+      <div id="tarjetas" class="tarjetas"></div>
+      <button type="button" class="boton secundario" id="ver-mas" hidden></button>
+    </section>
+
+    <section class="analisis" aria-labelledby="h-analisis">
+      <div class="seccion-titulo"><h2 id="h-analisis">Análisis</h2><p class="nota" id="analisis-alcance"></p></div>
+      <div class="pestanas" role="tablist" aria-label="Análisis">
+        <button type="button" role="tab" id="a-ocupacion" aria-controls="pa-ocupacion" aria-selected="true">Ocupación</button>
+        <button type="button" role="tab" id="a-zonas" aria-controls="pa-zonas" aria-selected="false" tabindex="-1">Zonas y cocinas</button>
+        <button type="button" role="tab" id="a-precio" aria-controls="pa-precio" aria-selected="false" tabindex="-1">Precio y calidad</button>
+        <button type="button" role="tab" id="a-ranking" aria-controls="pa-ranking" aria-selected="false" tabindex="-1">Ranking</button>
+      </div>
+      <div role="tabpanel" id="pa-ocupacion" aria-labelledby="a-ocupacion" class="graficas">
+        <figure data-g="horario"><figcaption><h3>Ocupación promedio por momento</h3></figcaption></figure>
+        <figure data-g="saturacion"><figcaption><h3>Restaurantes por nivel de ocupación</h3></figcaption></figure>
+        <figure class="ancha"><figcaption><h3>Ocupación por restaurante y momento</h3><p class="nota">Un asterisco marca ocupaciones tan bajas que el lugar podría estar cerrado.</p></figcaption><div id="calor" class="calor" tabindex="0" role="region" aria-label="Mapa de calor"></div></figure>
+      </div>
+      <div role="tabpanel" id="pa-zonas" aria-labelledby="a-zonas" class="graficas" hidden>
+        <figure data-g="zonas" class="alta"><figcaption><h3>Ocupación promedio por zona</h3><p class="nota">Entre paréntesis, los restaurantes de cada zona. Con 1 o 2, el promedio no representa a la zona.</p></figcaption></figure>
+        <div class="apiladas">
+          <figure data-g="cocinas"><figcaption><h3>Restaurantes por tipo de cocina</h3></figcaption></figure>
+          <figure data-g="precios"><figcaption><h3>Precio promedio por tipo de cocina</h3></figcaption></figure>
+        </div>
+      </div>
+      <div role="tabpanel" id="pa-precio" aria-labelledby="a-precio" class="graficas" hidden>
+        <figure data-g="precio"><figcaption><h3>Precio y calificación</h3></figcaption></figure>
+        <figure data-g="resenas"><figcaption><h3>Reseñas y calificación</h3></figcaption></figure>
+      </div>
+      <div role="tabpanel" id="pa-ranking" aria-labelledby="a-ranking" hidden>
+        <label class="campo enlinea"><span>Criterio</span><select id="criterio">
+          <option value="calificacion">Mejor calificación</option><option value="resenas">Más reseñas</option>
+          <option value="menos">Menor ocupación</option><option value="mas">Mayor ocupación</option>
+          <option value="barato">Menor precio</option><option value="caro">Mayor precio</option></select></label>
+        <div id="ranking"></div>
+      </div>
+    </section>
+
+    <footer class="pie">
+      <p>Límites municipales: INEGI, Marco Geoestadístico, diciembre de 2025. Mapa: colaboradores de OpenStreetMap.</p>
+      <details><summary>Calidad de los datos</summary><ul id="calidad"></ul></details>
+    </footer>
+  </main>
+</div>
+
+<svg width="0" height="0" class="sprite" aria-hidden="true">
+  <symbol id="i-buscar" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.800 12 21 12 21Z"/><circle cx="12" cy="9.500" r="2.500"/></symbol>
+  <symbol id="i-cerrar" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.500v.5"/></symbol>
+  <symbol id="i-corazon" viewBox="0 0 24 24"><path d="M12 20S4 15 4 9.300A4.300 4.300 0 0 1 12 7a4.300 4.300 0 0 1 8 2.300C20 15 12 20 12 20Z"/></symbol>
+  <symbol id="i-ruta" viewBox="0 0 24 24"><path d="M20.500 3.500 3.500 10.500l7.500 2.500 2.500 7.500Z"/></symbol>
+  <symbol id="i-estrella" viewBox="0 0 24 24"><path d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900L3.500 9.700l5.900-.8Z"/></symbol>
+  <symbol id="m-desayuno" viewBox="0 0 24 24"><path d="M5 10h11v5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4ZM16 11h1.500a2.500 2.500 0 0 1 0 5H16M8 4v2.500M12.500 4v2.500"/></symbol>
+  <symbol id="m-comida" viewBox="0 0 24 24"><path d="M4 16a8 8 0 0 1 16 0ZM2.500 19h19M12 8V6"/></symbol>
+  <symbol id="m-tarde" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/></symbol>
+  <symbol id="m-cena" viewBox="0 0 24 24"><path d="M7 3v7a2.500 2.500 0 0 1-5 0M4.500 3v18M17 3c-2.500 2-3 6-3 9h3v9" transform="translate(2)"/></symbol>
+  <symbol id="m-noche" viewBox="0 0 24 24"><path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10Z"/></symbol>
+  <symbol id="c-mexicana" viewBox="0 0 48 48"><path d="M8 24h32a16 14 0 0 1-32 0ZM17 38l-2 4M31 38l2 4M24 38v4M14 18c2-3-1-5 1-8M24 18c2-3-1-5 1-8M34 18c2-3-1-5 1-8"/></symbol>
+  <symbol id="c-taqueria" viewBox="0 0 48 48"><path d="M5 34a19 19 0 0 1 38 0ZM10 24c0-4 4-5 6-3 1-4 6-5 8-1 2-4 7-3 8 1 2-2 6-1 6 3M17 29h.1M25 27h.1M32 30h.1"/></symbol>
+  <symbol id="c-cortes" viewBox="0 0 48 48"><path d="M12 13c8-7 24-4 28 7 3 9-5 11-9 15-5 5-13 6-18 0-6-7-7-17-1-22Z"/><circle cx="18" cy="22" r="4"/><path d="M27 18c4 0 6 2 7 5"/></symbol>
+  <symbol id="c-cafe" viewBox="0 0 48 48"><path d="M9 20h24v9a10 10 0 0 1-10 10h-4A10 10 0 0 1 9 29ZM33 22h3a5 5 0 0 1 0 10h-4M16 14c2-3-1-4 1-7M25 14c2-3-1-4 1-7M7 43h29"/></symbol>
+  <symbol id="c-bar" viewBox="0 0 48 48"><path d="M12 17h20v23H12ZM32 22h4a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-4M12 17a5 5 0 0 1 3-9c2-4 9-4 11 0 5-1 8 5 6 9M18 23v11M26 23v11"/></symbol>
+  <symbol id="c-mariscos" viewBox="0 0 48 48"><path d="M6 24c7-11 20-12 28-2l8-7v18l-8-7c-8 10-21 9-28-2ZM15 22h.1M22 18c3 4 3 8 0 12"/></symbol>
+  <symbol id="c-italiana" viewBox="0 0 48 48"><path d="M6 13c11-6 25-6 36 0L24 43ZM9 18c9-5 21-5 30 0"/><circle cx="20" cy="23" r="2.500"/><circle cx="29" cy="24" r="2.500"/><circle cx="24" cy="32" r="2.500"/></symbol>
+  <symbol id="c-asiatica" viewBox="0 0 48 48"><path d="M7 25h34a17 15 0 0 1-34 0ZM18 40h12M14 25 34 5M21 25 39 8"/></symbol>
+  <symbol id="c-autor" viewBox="0 0 48 48"><path d="M6 35a18 18 0 0 1 36 0ZM3 40h42M24 17v-4M15 27c2-3 5-5 9-5"/></symbol>
+</svg>
+<noscript><p class="aviso">Mesa Libre necesita JavaScript para funcionar.</p></noscript>
+</body>
+</html>

@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: mesa-libre
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python app.py
+    healthCheckPath: /api/salud
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.0
+      - key: HOST
+        value: 0.0.0.0
+      - key: MESA_LIBRE_CLAVE
+        generateValue: true

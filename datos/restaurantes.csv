@@ -1,0 +1,41 @@
+id,nombre,zona,latitud,longitud,calificacion,resenas,tipo_cocina,precio_promedio_mxn,ocupacion_desayuno,ocupacion_comida,ocupacion_tarde,ocupacion_cena,ocupacion_noche
+1,La Mariposa,Centro,20.5931,-100.3934,4.5,4200,Tradicional Mexicana,160,88,65,50,35,10
+2,Mesón de Chucho El Roto,Centro,20.5924,-100.3917,4.4,3850,Mexicana,320,40,82,55,78,45
+3,1810 Restaurante,Centro,20.5925,-100.3915,4.6,5100,Mexicana Contemporánea,450,55,88,60,85,50
+4,Tikua Sur Este,Centro,20.5919,-100.3941,4.7,2900,Oaxaqueña y Sureste,380,30,85,50,82,40
+5,El Mesón de Santa Rosa,Centro,20.5921,-100.3919,4.5,2400,Alta Cocina Mexicana,520,45,75,45,80,40
+6,Tacos El Pata Centro,Centro,20.5889,-100.3885,4.4,6500,Taquería,140,10,45,35,90,95
+7,Don Amado,Centro,20.5905,-100.3958,4.6,1850,Cafetería y Desayunos,190,92,60,65,30,5
+8,Hank's New Orleans Cafe,Centro,20.5928,-100.3921,4.5,4100,Cajún y Bar,360,15,70,55,88,92
+9,Breton,Centro,20.5942,-100.3908,4.7,1600,Panadería y Brunch,210,90,75,50,20,0
+10,Cervecería Hércules Jardín,Hércules,20.5968,-100.3601,4.7,5800,Cervecería Artesanal,310,10,68,75,92,85
+11,Los Laureles,Calzada de los Arcos,20.5948,-100.3762,4.5,3200,Mexicana Tradicional,280,85,80,45,55,20
+12,La Bocha Los Arcos,Calzada de los Arcos,20.5945,-100.3745,4.6,2750,Cortes Argentinos,650,10,82,50,88,60
+13,Mochomos Querétaro,Bernardo Quintana,20.6052,-100.3758,4.7,3400,Sonorense Contemporánea,780,10,85,55,92,65
+14,Tacos Don Chucho,Carretas,20.5912,-100.3738,4.4,2900,Taquería,130,15,60,40,88,85
+15,Sanborns Los Arcos,Calzada de los Arcos,20.5939,-100.3785,4.2,4600,Mexicana Familiar,240,82,78,55,65,30
+16,La Vaka Álamos,Álamos,20.6085,-100.3812,4.5,4900,Buffet Cortes y Mariscos,480,25,92,60,80,35
+17,Il Duomo,Álamos,20.6062,-100.3835,4.6,2100,Italiana,420,15,78,45,85,45
+18,La Piccolina Álamos,Álamos,20.6071,-100.3824,4.4,1750,Pizzería y Pasta,290,10,72,50,84,50
+19,Café Amadeus,Álamos,20.6058,-100.3848,4.6,1520,Desayunos y Café,200,90,68,60,25,5
+20,La Casa de la Marquesa Hacienda,Jardines de la Hacienda,20.5815,-100.4125,4.4,2300,Mexicana,310,75,82,45,65,25
+21,Tacos El Pata Zaragoza,Jardines de la Hacienda,20.5802,-100.4158,4.5,5400,Taquería,145,10,50,40,92,95
+22,El Caserío,Prolongación Constituyentes,20.5834,-100.4182,4.6,3600,Española,580,15,88,55,78,35
+23,Toks Zaragoza,Jardines de la Hacienda,20.5821,-100.4105,4.1,3100,Cafetería y Familiar,220,85,75,50,60,20
+24,Hacienda El Salitre,Juriquilla,20.6845,-100.4382,4.6,3900,Mexicana Tradicional,460,80,90,55,75,35
+25,Sonora Grill Prime Juriquilla,Juriquilla,20.7012,-100.4455,4.7,3300,Cortes de Carne,820,10,84,55,94,75
+26,La República Juriquilla,Juriquilla,20.7035,-100.4468,4.3,1950,Antro y Bar,450,0,20,35,85,98
+27,Fisher's Juriquilla,Juriquilla,20.6998,-100.4442,4.5,3700,Mariscos,490,15,92,75,65,30
+28,Nueve Fuegos,Juriquilla,20.6965,-100.4418,4.6,1680,Cocina de Autor,550,20,76,45,86,50
+29,Pampas Juriquilla,Juriquilla,20.6942,-100.4395,4.4,2800,Espadas Brasileñas,440,10,88,55,78,35
+30,La Bikina El Refugio,El Refugio,20.6542,-100.3425,4.4,1450,Mexicana y Cantina,330,15,72,50,85,70
+31,Santerra Cocina,El Refugio,20.6528,-100.3441,4.6,980,Brunch y Saludable,220,88,70,55,30,5
+32,Tacos Don Luis El Refugio,El Refugio,20.6555,-100.3412,4.3,1120,Taquería,135,10,45,35,88,85
+33,Savoy Zibatá,Zibatá,20.6735,-100.3268,4.5,1340,Internacional y Bar,350,35,74,55,84,65
+34,Los Compadres Milenio,Milenio III,20.5865,-100.3512,4.4,1890,Tacos y Cortes,230,15,68,45,86,75
+35,La Flor de Milenio,Milenio III,20.5878,-100.3495,4.5,1240,Desayunos y Panadería,185,89,65,55,25,5
+36,Sushi Roll Milenio,Milenio III,20.5852,-100.3524,4.2,1410,Japonesa,270,5,76,50,80,40
+37,Campomar Antea,Jurica / Antea,20.6758,-100.4368,4.7,4500,Mariscos Estilo Nayarit,560,10,94,70,75,35
+38,P.F. Chang's Antea,Jurica / Antea,20.6752,-100.4375,4.4,3800,Asiática,430,10,85,65,82,40
+39,Vips Centro Sur,Centro Sur,20.5685,-100.3652,4.1,2950,Cafetería y Familiar,210,86,84,50,55,15
+40,Argentilia Centro Sur,Centro Sur,20.5698,-100.3638,4.6,2200,Cortes Argentinos,620,10,89,50,84,45

@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.pytest_cache/
+datos/mesa_libre.db
+datos/reporte_calidad.json
+
+# Originales ya copiados en datos/
+/DOC-*.csv
+/Logo.jpeg
+
+# Nunca subir claves
+.env
+.env.*
