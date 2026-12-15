@@ -13,13 +13,15 @@ El archivo `render.yaml` ya trae la configuración.
 1. Sube el proyecto a un repositorio privado de GitHub.
 2. En [render.com](https://render.com), entra con GitHub y autoriza solo este repositorio.
 3. Elige *New > Blueprint*, selecciona el repositorio y confirma el plan gratuito.
-4. Al terminar, abre el servicio y copia `MESA_LIBRE_CLAVE` en *Environment*. Render la genera; no está en el código.
+4. Cuando esté *Live*, abre *Logs* y copia la línea `ENLACE PARA COMPARTIR`.
 
 ## Acceso privado
 
-El enlace de Render es accesible desde cualquier lugar, pero el sitio pide contraseña. Comparte el enlace y la contraseña; el nombre de usuario puede ser cualquiera. Para retirar el acceso, cambia `MESA_LIBRE_CLAVE`: afecta a todos a la vez.
+Quien abra el enlace secreto entra sin cuenta ni contraseña, y su navegador lo recuerda 180 días. La dirección sin el código muestra un aviso y ningún dato. Los buscadores reciben la orden de no indexarla.
 
-Solo `/api/salud` responde sin contraseña, porque Render lo necesita. Sin `MESA_LIBRE_CLAVE`, la aplicación se niega a arrancar fuera de tu computadora.
+Cualquiera que reciba el enlace puede entrar o reenviarlo. Para anularlo, cambia `MESA_LIBRE_CLAVE` en *Environment*: se genera otro enlace y todos pierden el acceso anterior.
+
+Solo `/api/salud` responde sin el enlace, porque Render lo necesita. Sin `MESA_LIBRE_CLAVE`, la aplicación se niega a arrancar fuera de tu computadora.
 
 ## Render: límites
 

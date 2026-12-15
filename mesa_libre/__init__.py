@@ -1,12 +1,13 @@
 """Mesa Libre: dashboard de restaurantes de Querétaro."""
 from __future__ import annotations
 
+import hashlib
 import hmac
 import logging
 import mimetypes
 import os
 
-from flask import Flask, Response, jsonify, render_template, request
+from flask import Flask, Response, jsonify, redirect, render_template, request
 from werkzeug.exceptions import HTTPException
 
 from .api import ParametroInvalido, bp
@@ -18,8 +19,28 @@ mimetypes.add_type("text/javascript", ".js")
 mimetypes.add_type("font/woff2", ".woff2")
 
 
+COOKIE = "mesa_libre_acceso"
+SIN_ACCESO = """<!doctype html><html lang="es"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width"><title>Mesa Libre</title>
+<body style="font:18px system-ui;max-width:32rem;margin:15vh auto;padding:0 20px;color:#0B3D2E">
+<h1>Mesa Libre</h1><p>Esta página es privada. Ábrela con el enlace completo que te compartieron.</p>"""
+
+
+def _derivar(clave: str, uso: str) -> str:
+    return hmac.new(clave.encode(), uso.encode(), hashlib.sha256).hexdigest()
+
+
+def _igual(a: str, b: str) -> bool:
+    return hmac.compare_digest(a.encode(), b.encode())
+
+
+def codigo_enlace(clave: str) -> str:
+    """Código del enlace secreto. Cambiar la clave invalida enlaces y accesos anteriores."""
+    return _derivar(clave, "enlace")[:32]
+
+
 def create_app(repositorio: Repositorio | None = None, clave: str | None = None) -> Flask:
-    """Con `clave` (o MESA_LIBRE_CLAVE), todo el sitio pide contraseña."""
+    """Con `clave` (o MESA_LIBRE_CLAVE), solo se entra con el enlace secreto."""
     clave = clave or os.environ.get("MESA_LIBRE_CLAVE")
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     app = Flask(__name__)
@@ -31,13 +52,23 @@ def create_app(repositorio: Repositorio | None = None, clave: str | None = None)
     @app.before_request
     def acceso():
         # El hosting consulta /api/salud sin credenciales; solo informa el estado.
-        if not clave or request.path == "/api/salud":
+        if not clave or request.path == "/api/salud" or request.path.startswith("/entrar/"):
             return None
-        dada = (request.authorization.password or "") if request.authorization else ""
-        if hmac.compare_digest(dada.encode(), clave.encode()):
+        if _igual(request.cookies.get(COOKIE, ""), _derivar(clave, "cookie")):
             return None
-        return Response("Escribe la contraseña de Mesa Libre para entrar.", 401,
-                        {"WWW-Authenticate": 'Basic realm="Mesa Libre", charset="UTF-8"'})
+        return Response(SIN_ACCESO, 403, {"Cache-Control": "no-store"}, mimetype="text/html")
+
+    @app.get("/entrar/<codigo>")
+    def entrar(codigo):
+        if clave and not _igual(codigo, codigo_enlace(clave)):
+            return Response(SIN_ACCESO, 403, {"Cache-Control": "no-store"}, mimetype="text/html")
+        r = redirect("/")
+        r.headers["Cache-Control"] = "no-store"
+        if clave:
+            https = request.is_secure or request.headers.get("X-Forwarded-Proto", "").startswith("https")
+            r.set_cookie(COOKIE, _derivar(clave, "cookie"), max_age=180 * 24 * 3600,
+                         httponly=True, secure=https, samesite="Lax")
+        return r
 
     @app.get("/")
     def inicio():
@@ -58,6 +89,8 @@ def create_app(repositorio: Repositorio | None = None, clave: str | None = None)
     @app.after_request
     def cabeceras(r):
         r.headers["X-Content-Type-Options"] = "nosniff"
+        if clave:
+            r.headers["X-Robots-Tag"] = "noindex, nofollow"
         # OpenStreetMap exige recibir el origen en Referer.
         r.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
         return r

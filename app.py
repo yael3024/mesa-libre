@@ -1,7 +1,7 @@
 """Punto de entrada: python app.py"""
 import os
 
-from mesa_libre import create_app
+from mesa_libre import codigo_enlace, create_app
 
 app = create_app()
 
@@ -12,8 +12,11 @@ if __name__ == "__main__":
         app.run(host="127.0.0.1", port=puerto, debug=True)
     else:
         if anfitrion not in ("127.0.0.1", "localhost") and not os.environ.get("MESA_LIBRE_CLAVE"):
-            raise SystemExit("Falta MESA_LIBRE_CLAVE: no se publica el sitio sin contraseña.")
+            raise SystemExit("Falta MESA_LIBRE_CLAVE: no se publica el sitio sin enlace secreto.")
         from waitress import serve
 
         print(f"Mesa Libre lista en http://localhost:{puerto}  (Ctrl+C para detener)", flush=True)
+        if os.environ.get("MESA_LIBRE_CLAVE"):
+            base = os.environ.get("RENDER_EXTERNAL_URL", f"http://localhost:{puerto}")
+            print(f"ENLACE PARA COMPARTIR: {base}/entrar/{codigo_enlace(os.environ['MESA_LIBRE_CLAVE'])}", flush=True)
         serve(app, host=anfitrion, port=puerto)
