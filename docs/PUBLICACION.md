@@ -10,18 +10,21 @@
 
 El archivo `render.yaml` ya trae la configuración.
 
-1. Sube el proyecto a un repositorio privado de GitHub.
+1. Sube el proyecto a un repositorio de GitHub.
 2. En [render.com](https://render.com), entra con GitHub y autoriza solo este repositorio.
 3. Elige *New > Blueprint*, selecciona el repositorio y confirma el plan gratuito.
-4. Cuando esté *Live*, abre *Logs* y copia la línea `ENLACE PARA COMPARTIR`.
+4. Cuando esté *Live*, comparte la dirección que termina en `.onrender.com`.
 
-## Acceso privado
+## Quién puede entrar
 
-Quien abra el enlace secreto entra sin cuenta ni contraseña, y su navegador lo recuerda 180 días. La dirección sin el código muestra un aviso y ningún dato. Los buscadores reciben la orden de no indexarla.
+| Modo | Variables en *Environment* |
+|---|---|
+| Público (actual) | `MESA_LIBRE_PUBLICO=1` |
+| Enlace secreto | `MESA_LIBRE_PUBLICO=0` y `MESA_LIBRE_CLAVE` con un texto largo al azar |
 
-Cualquiera que reciba el enlace puede entrar o reenviarlo. Para anularlo, cambia `MESA_LIBRE_CLAVE` en *Environment*: se genera otro enlace y todos pierden el acceso anterior.
+Con enlace secreto, la dirección completa aparece en *Logs* como `ENLACE PARA COMPARTIR`. Cambiar la clave anula el enlace anterior. Si usas ese modo, cambia también `render.yaml`, porque Render vuelve a aplicar sus valores.
 
-Solo `/api/salud` responde sin el enlace, porque Render lo necesita. Sin `MESA_LIBRE_CLAVE`, la aplicación se niega a arrancar fuera de tu computadora.
+Sin ninguna de las dos variables, la aplicación se niega a arrancar fuera de tu computadora.
 
 ## Render: límites
 
@@ -29,4 +32,4 @@ El plan gratuito se duerme tras 15 minutos sin visitas y tarda cerca de un minut
 
 ## Otro servidor
 
-Cualquier equipo con Python 3.12 puede ejecutar `MESA_LIBRE_CLAVE=... HOST=0.0.0.0 PORT=8000 python app.py` detrás de un proxy con HTTPS. No uses `MESA_LIBRE_DEBUG=1` en público.
+Cualquier equipo con Python 3.12 puede ejecutar `MESA_LIBRE_PUBLICO=1 HOST=0.0.0.0 PORT=8000 python app.py` detrás de un proxy con HTTPS. No uses `MESA_LIBRE_DEBUG=1` en público.

@@ -34,6 +34,15 @@ def _igual(a: str, b: str) -> bool:
     return hmac.compare_digest(a.encode(), b.encode())
 
 
+def es_publico() -> bool:
+    return os.environ.get("MESA_LIBRE_PUBLICO") == "1"
+
+
+def clave_configurada() -> str | None:
+    """MESA_LIBRE_PUBLICO=1 abre el sitio aunque exista una clave."""
+    return None if es_publico() else os.environ.get("MESA_LIBRE_CLAVE")
+
+
 def codigo_enlace(clave: str) -> str:
     """Código del enlace secreto. Cambiar la clave invalida enlaces y accesos anteriores."""
     return _derivar(clave, "enlace")[:32]
@@ -41,7 +50,7 @@ def codigo_enlace(clave: str) -> str:
 
 def create_app(repositorio: Repositorio | None = None, clave: str | None = None) -> Flask:
     """Con `clave` (o MESA_LIBRE_CLAVE), solo se entra con el enlace secreto."""
-    clave = clave or os.environ.get("MESA_LIBRE_CLAVE")
+    clave = clave or clave_configurada()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     app = Flask(__name__)
     app.json.sort_keys = False

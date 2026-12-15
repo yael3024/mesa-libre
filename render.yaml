@@ -11,5 +11,6 @@ services:
         value: 3.12.0
       - key: HOST
         value: 0.0.0.0
-      - key: MESA_LIBRE_CLAVE
-        generateValue: true
+      # Abierto para todos. Para volver al enlace secreto: "0" y definir MESA_LIBRE_CLAVE.
+      - key: MESA_LIBRE_PUBLICO
+        value: "1"

@@ -38,3 +38,12 @@ def test_salud_responde_sin_enlace(privado):
 
 def test_en_local_no_hay_candado(cliente):
     assert cliente.get("/").status_code == 200
+
+
+@pytest.mark.parametrize("publico,estado", [("1", 200), ("0", 403), (None, 403)])
+def test_modo_publico(repo, monkeypatch, publico, estado):
+    monkeypatch.setenv("MESA_LIBRE_CLAVE", CLAVE)
+    monkeypatch.delenv("MESA_LIBRE_PUBLICO", raising=False)
+    if publico is not None:
+        monkeypatch.setenv("MESA_LIBRE_PUBLICO", publico)
+    assert create_app(repo).test_client().get("/").status_code == estado
