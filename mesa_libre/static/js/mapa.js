@@ -18,7 +18,7 @@ function iconoGrupo(c) {
   const hijos = c.getAllChildMarkers(), n = { baja: 0, media: 0, alta: 0, nd: 0 };
   hijos.forEach((m) => { n[m.options.nivel ?? "nd"] += 1; });
   let a = 0;
-  const tramos = Object.entries(n).filter(([, v]) => v).map(([k, v]) => `${COLOR[k] ?? "#5d6c64"} ${a}% ${(a += (v / hijos.length) * 100)}%`);
+  const tramos = Object.entries(n).filter(([, v]) => v).map(([k, v]) => `${COLOR[k] ?? "#5c6675"} ${a}% ${(a += (v / hijos.length) * 100)}%`);
   return L.divIcon({ className: "", iconSize: [42, 42],
     html: `<span class="grupo-mapa" style="background:conic-gradient(${tramos.join(",")})"><i>${hijos.length}</i></span>` });
 }
@@ -56,7 +56,7 @@ export function iniciarMapa(opciones, { seleccionar, mover, fijarOrigen }) {
 
   fetch("/api/municipios.geojson").then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then((g) => {
     const con = new Set(opciones.cobertura.con_datos);
-    const capa = L.geoJSON(g, { style: { color: "#0B3D2E", weight: 1.5, opacity: 0.55, fillOpacity: 0.02 },
+    const capa = L.geoJSON(g, { style: { color: "#021637", weight: 1.5, opacity: 0.55, fillOpacity: 0.02 },
       onEachFeature: (f, c) => c.bindTooltip(() => f.properties.nombre + (con.has(f.properties.nombre) ? "" : ": sin restaurantes registrados"), { sticky: true }) }).addTo(mapa);
     L.control.layers(null, { "Límites municipales": capa }, { position: "topleft" }).addTo(mapa);
   }).catch((e) => console.warn("Sin límites municipales:", e));

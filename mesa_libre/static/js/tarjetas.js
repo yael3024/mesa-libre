@@ -105,7 +105,7 @@ export function pintarDetalle(r, op, seleccionar) {
   const hayDuda = Object.values(r.horarios).some((h) => h.apertura === "dudoso");
   const fila = (x, yo) => el("tr", { class: yo ? "yo" : "" },
     el("th", { scope: "row" }, yo ? x.nombre : el("button", { type: "button", class: "enlace", onclick: () => seleccionar(x.id, "detalle") }, x.nombre)),
-    el("td", {}, el("i", { class: "punto", style: `background:${COLOR[x.nivel] ?? "#9AA8A0"}` }), pct(x.ocupacion)), el("td", {}, calif(x.calificacion)), el("td", {}, pesos(x.precio_promedio_mxn)));
+    el("td", {}, el("i", { class: "punto", style: `background:${COLOR[x.nivel] ?? "#9AA1AB"}` }), pct(x.ocupacion)), el("td", {}, calif(x.calificacion)), el("td", {}, pesos(x.precio_promedio_mxn)));
   const dato = (t, v) => v && [el("dt", {}, t), el("dd", {}, v)];
   // replaceChildren escribiría "false" o "null" si una parte opcional no aplica.
   $("p-det").replaceChildren(...[

@@ -22,7 +22,7 @@ mimetypes.add_type("font/woff2", ".woff2")
 COOKIE = "mesa_libre_acceso"
 SIN_ACCESO = """<!doctype html><html lang="es"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width"><title>Mesa Libre</title>
-<body style="font:18px system-ui;max-width:32rem;margin:15vh auto;padding:0 20px;color:#0B3D2E">
+<body style="font:18px system-ui;max-width:32rem;margin:15vh auto;padding:0 20px;color:#021637">
 <h1>Mesa Libre</h1><p>Esta página es privada. Ábrela con el enlace completo que te compartieron.</p>"""
 
 

@@ -118,4 +118,4 @@ Todas las gráficas de Plotly incluyen sus datos en tabla.
 
 ## Licencias
 
-Leaflet (BSD-2), Leaflet.markercluster (MIT), Plotly.js (MIT), Figtree y Source Serif 4 (SIL OFL). Mapa © colaboradores de OpenStreetMap (ODbL). Límites: INEGI, Marco Geoestadístico, diciembre de 2025.
+Leaflet (BSD-2), Leaflet.markercluster (MIT), Plotly.js (MIT), Figtree (SIL OFL). Mapa © colaboradores de OpenStreetMap (ODbL). Límites: INEGI, Marco Geoestadístico, diciembre de 2025.

@@ -2,7 +2,7 @@
 import { $, calif, COLOR, el, num, pct, pesos } from "./util.js";
 import { estado } from "./estado.js";
 
-const TINTA = "#10231B", TENUE = "#52635B", LINEA = "#DDE5E0", AZUL = "#1B5FB8";
+const TINTA = "#0B1B33", TENUE = "#535D6C", LINEA = "#E8DFD1", AZUL = "#2B5797";
 const OSCURO = { baja: TINTA, media: TINTA, alta: "#fff" };
 const CONFIG = { displayModeBar: false, responsive: true, scrollZoom: false, doubleClick: false };
 let ultimo = null;
