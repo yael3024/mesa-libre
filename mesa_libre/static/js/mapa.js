@@ -49,9 +49,11 @@ export function iniciarMapa(opciones, { seleccionar, mover, fijarOrigen }) {
   grupo = L.markerClusterGroup({ maxClusterRadius: 28, disableClusteringAtZoom: 18, showCoverageOnHover: false,
     iconCreateFunction: iconoGrupo }).addTo(mapa);
 
+  const { baja, media } = opciones.limites;
+  const rangos = { baja: `0–${baja}`, media: `${baja + 1}–${media}`, alta: `${media + 1}–100` };
   const leyenda = L.control({ position: "bottomright" });
   leyenda.onAdd = () => el("div", { class: "leyenda" }, Object.entries(niveles).map(([k, v]) =>
-    el("span", {}, el("i", { style: `background:${COLOR[k]}` }), v + { baja: " (0–40 %)", media: " (41–70 %)", alta: " (71–100 %)" }[k])));
+    el("span", {}, el("i", { style: `background:${COLOR[k]}` }), `${v} (${rangos[k]} %)`)));
   leyenda.addTo(mapa);
 
   fetch("/api/municipios.geojson").then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then((g) => {

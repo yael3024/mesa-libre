@@ -111,6 +111,7 @@ def opciones():
     centros = df.dropna(subset=["latitud"]).groupby("zona")[["latitud", "longitud"]].mean()
     return jsonify({
         "momentos": c.MOMENTOS, "niveles": c.NIVELES, "perfiles": c.PERFILES,
+        "limites": {"baja": c.LIMITE_BAJA, "media": c.LIMITE_MEDIA},
         "cocinas": sorted(df["categoria_cocina"].unique().tolist()),
         "precio": [_limpio(df["precio_promedio_mxn"].min()), _limpio(df["precio_promedio_mxn"].max())],
         "zonas": [{"nombre": z, "lat": round(f["latitud"], 5), "lon": round(f["longitud"], 5)} for z, f in centros.iterrows()],

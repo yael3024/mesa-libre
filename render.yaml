@@ -6,9 +6,11 @@ services:
     buildCommand: pip install -r requirements.txt
     startCommand: python app.py
     healthCheckPath: /api/salud
+    # Publica solo si pasan las pruebas de GitHub (.github/workflows/pruebas.yml).
+    autoDeployTrigger: checksPass
     envVars:
       - key: PYTHON_VERSION
-        value: 3.12.0
+        value: 3.12.16
       - key: HOST
         value: 0.0.0.0
       # Abierto para todos. Para volver al enlace secreto: "0" y definir MESA_LIBRE_CLAVE.

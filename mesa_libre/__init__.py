@@ -20,6 +20,11 @@ mimetypes.add_type("font/woff2", ".woff2")
 
 
 COOKIE = "mesa_libre_acceso"
+CACHE_LIBRERIAS = 30 * 24 * 3600
+# Los estilos en línea son necesarios: los usan Leaflet, Plotly y la propia interfaz.
+CSP = "; ".join(("default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'",
+                 "img-src 'self' data: https:", "object-src 'none'", "base-uri 'self'", "form-action 'self'",
+                 "frame-ancestors 'none'"))
 SIN_ACCESO = """<!doctype html><html lang="es"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width"><title>Mesa Libre</title>
 <body style="font:18px system-ui;max-width:32rem;margin:15vh auto;padding:0 20px;color:#021637">
@@ -97,7 +102,14 @@ def create_app(repositorio: Repositorio | None = None, clave: str | None = None)
 
     @app.after_request
     def cabeceras(r):
+        # Solo con ?v=: al actualizar una librería cambia la dirección y nadie usa la copia vieja.
+        if request.path.startswith("/static/vendor/") and request.args.get("v") and r.status_code in (200, 304):
+            r.cache_control.no_cache = None
+            setattr(r.cache_control, "private" if clave else "public", True)
+            r.cache_control.max_age = CACHE_LIBRERIAS
         r.headers["X-Content-Type-Options"] = "nosniff"
+        r.headers["Content-Security-Policy"] = CSP
+        r.headers["Permissions-Policy"] = "geolocation=(self)"
         if clave:
             r.headers["X-Robots-Tag"] = "noindex, nofollow"
         # OpenStreetMap exige recibir el origen en Referer.

@@ -14,6 +14,7 @@ El archivo `render.yaml` ya trae la configuración.
 2. En [render.com](https://render.com), entra con GitHub y autoriza solo este repositorio.
 3. Elige *New > Blueprint*, selecciona el repositorio y confirma el plan gratuito.
 4. Cuando esté *Live*, comparte la dirección que termina en `.onrender.com`.
+5. Las siguientes publicaciones son automáticas, solo si pasan las pruebas de GitHub.
 
 ## Quién puede entrar
 

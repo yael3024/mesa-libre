@@ -1,4 +1,4 @@
-@font-face { font-family: Figtree; src: url(../vendor/fonts/figtree-var.woff2) format("woff2"); font-weight: 300 900; font-display: swap; }
+@font-face { font-family: Figtree; src: url(../vendor/fonts/figtree-var.woff2?v=1) format("woff2"); font-weight: 300 900; font-display: swap; }
 
 :root {
   /* Marca: marino #021637 y arena #E3D4C1, tomados del icono. */
@@ -11,14 +11,14 @@
 *, ::before, ::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { scroll-padding-top: 16px; -webkit-font-smoothing: antialiased; }
-body { margin: 0; font: 400 15px/1.45 Figtree, system-ui, sans-serif; color: var(--tinta); background: var(--fondo); }
+body { margin: 0; font: 400 15px/1.45 Figtree, system-ui, sans-serif; color: var(--tinta); background: var(--fondo); overflow-wrap: break-word; }
 h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
 h2 { font-size: 20px; line-height: 1.2; font-weight: 700; text-wrap: balance; }
 h3 { font-size: 16px; line-height: 1.25; font-weight: 650; text-wrap: balance; }
 ul, ol { list-style: none; }
 fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 button, input, select { font: inherit; color: inherit; }
-button, select, label, summary, [type=range] { cursor: pointer; }
+button, select, label, summary, [type=range] { cursor: pointer; touch-action: manipulation; }
 :disabled { cursor: not-allowed; }
 :focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
 /* Solo iconos del sprite: Plotly y Leaflet dibujan sus propios svg. */
@@ -260,6 +260,8 @@ th { font-weight: 600; text-align: left; }
 .graficas figure, #pa-ranking { min-width: 0; padding: 18px; background: var(--papel); border-radius: var(--radio); box-shadow: var(--sombra); }
 .ancha { grid-column: 1 / -1; }
 .apiladas { display: grid; gap: 16px; min-width: 0; }
+/* Reserva el espacio de las gráficas que aún no se dibujan. */
+figure[data-g]:not(:has(.lienzo)) { min-height: 390px; }
 figcaption { margin-bottom: 10px; }
 figcaption .nota { margin-top: 3px; }
 .tabla-datos { font-size: 14px; }
@@ -305,7 +307,7 @@ figcaption .nota { margin-top: 3px; }
   html { scroll-padding-top: 72px; }
   .filtros { display: none; }
   .con-filtros { overflow: hidden; }
-  .con-filtros .filtros { display: block; position: fixed; z-index: 1500; inset: 0 auto 0 0; width: min(360px, 100%); overflow-y: auto; border-radius: 0; box-shadow: 0 0 0 100vmax rgb(2 22 55 / .55); }
+  .con-filtros .filtros { display: block; position: fixed; z-index: 1500; inset: 0 auto 0 0; width: min(360px, 100%); overflow-y: auto; overscroll-behavior: contain; border-radius: 0; box-shadow: 0 0 0 100vmax rgb(2 22 55 / .55); }
   .cerrar-filtros { display: grid; }
   .ver-resultados { display: flex; position: sticky; bottom: 0; width: 100%; margin-top: 16px; box-shadow: 0 0 0 16px var(--papel); }
   .casilla { min-height: 40px; }

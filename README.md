@@ -28,7 +28,7 @@ El mapa de fondo necesita internet. Todo lo demás funciona sin conexión.
 
 ## Actualizar los datos
 
-Edita **`datos/restaurantes.csv`** y guárdalo como *CSV UTF-8*. El dashboard lo detecta al recargar la página. Si el archivo tiene un error grave, se conserva la versión anterior y aparece un aviso.
+Edita **`datos/restaurantes.csv`** y guárdalo como *CSV UTF-8*. El dashboard lo detecta al recargar la página. Si ese archivo o `datos/catalogos/cocinas.csv` tiene un error grave, se conserva la versión anterior y aparece un aviso.
 
 Para revisar el archivo antes: `.venv\Scripts\python scripts/actualizar_datos.py`
 
@@ -37,9 +37,12 @@ Para revisar el archivo antes: `.venv\Scripts\python scripts/actualizar_datos.py
 ## Comprobar que funciona
 
 ```powershell
+.venv\Scripts\python -m pip install -r requirements-dev.txt   # solo la primera vez
 .venv\Scripts\python -m pytest
 .venv\Scripts\python scripts/evaluar_recomendador.py
 ```
+
+GitHub ejecuta estas pruebas en cada cambio que subes.
 
 ## Carpetas
 

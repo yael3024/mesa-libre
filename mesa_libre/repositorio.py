@@ -15,6 +15,8 @@ from .etl import DatosInvalidos, actualizar
 from .etl.flujo import huella
 
 log = logging.getLogger("mesa_libre")
+# Solo estos códigos significan "archivo dañado"; IntegrityError y otros también heredan de DatabaseError.
+DANADA = {sqlite3.SQLITE_CORRUPT, sqlite3.SQLITE_NOTADB}
 
 
 class Repositorio:
@@ -38,6 +40,26 @@ class Repositorio:
             return self._df
 
     def _sincronizar(self) -> None:
+        try:
+            self._cargar()
+        except sqlite3.OperationalError:   # bloqueada o sin acceso: el archivo no se toca
+            raise
+        except sqlite3.DatabaseError as e:
+            if (getattr(e, "sqlite_errorcode", None) or 0) & 0xFF not in DANADA:
+                raise
+            self._apartar_danada(e)
+            self._cargar()
+
+    def _apartar_danada(self, causa: Exception) -> None:
+        """Conserva la última base dañada como .corrupt. Aquí ya no hay conexiones abiertas (Windows lo exige)."""
+        respaldo = self.db.with_name(self.db.name + ".corrupt")
+        self.db.replace(respaldo)
+        # Un sobrante de la base anterior se aplicaría a la nueva.
+        for sufijo in ("-wal", "-shm", "-journal"):
+            self.db.with_name(self.db.name + sufijo).unlink(missing_ok=True)
+        log.warning("Base de datos dañada (%s). Respaldo en %s; se reconstruye desde el CSV.", causa, respaldo.name)
+
+    def _cargar(self) -> None:
         self.error = None
         try:
             if not self.csv.exists():
@@ -58,14 +80,22 @@ class Repositorio:
             with closing(sqlite3.connect(self.db)) as con:
                 fila = con.execute("SELECT huella FROM cargas").fetchone()
             return fila[0] if fila else None
-        except sqlite3.DatabaseError:
-            return None
+        except sqlite3.OperationalError as e:
+            if e.sqlite_errorcode == sqlite3.SQLITE_ERROR:   # aún no existe la tabla
+                return None
+            raise
 
     def _leer(self) -> None:
-        with closing(sqlite3.connect(self.db)) as con:
-            df = pd.read_sql("SELECT * FROM restaurantes ORDER BY id", con)
-            oc = pd.read_sql("SELECT * FROM ocupacion", con)
-            fecha, _, filas, avisos = con.execute("SELECT * FROM cargas").fetchone()
+        try:
+            with closing(sqlite3.connect(self.db)) as con:
+                df = pd.read_sql("SELECT * FROM restaurantes ORDER BY id", con)
+                oc = pd.read_sql("SELECT * FROM ocupacion", con)
+                fecha, _, filas, avisos = con.execute("SELECT * FROM cargas").fetchone()
+        except pd.errors.DatabaseError as e:
+            # pandas envuelve el error de SQLite; se recupera el original para saber si está dañada.
+            if isinstance(e.__cause__, sqlite3.Error):
+                raise e.__cause__
+            raise
         for campo, prefijo in (("porcentaje", "ocupacion_"), ("abierto", "abierto_")):
             ancho = oc.pivot(index="restaurante_id", columns="momento", values=campo)
             for m in c.MOMENTOS:

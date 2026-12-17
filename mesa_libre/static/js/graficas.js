@@ -1,4 +1,4 @@
-// Gráficas con Plotly. Cada una ofrece los mismos datos en tabla.
+// Gráficas con Plotly, que se descarga solo al acercarse a Análisis. Cada una ofrece los mismos datos en tabla.
 import { $, calif, COLOR, el, num, pct, pesos } from "./util.js";
 import { estado } from "./estado.js";
 
@@ -6,7 +6,8 @@ const TINTA = "#0B1B33", TENUE = "#535D6C", LINEA = "#E2D6C4", AZUL = "#2B5797";
 const PAPEL = "#FBF6ED";
 const OSCURO = { baja: TINTA, media: TINTA, alta: "#fff" };
 const CONFIG = { displayModeBar: false, responsive: true, scrollZoom: false, doubleClick: false };
-let ultimo = null;
+const PLOTLY = "/static/vendor/plotly-cartesian.min.js?v=3.7.0";
+let ultimo = null, cerca = false, carga = null, fallo = false;
 const pendientes = new Set();
 
 const base = (extra = {}) => ({
@@ -26,13 +27,34 @@ function lienzo(clave) {
   return { fig, div };
 }
 
+/** Descarga Plotly una sola vez y vuelve a dibujar. Mientras tanto, las tablas ya funcionan. */
+function cargarPlotly() {
+  if (window.Plotly || carga) return;
+  const listo = (mal) => { fallo = mal; ["ocupacion", "zonas", "precio"].forEach((k) => pendientes.add(k)); pintar(); };
+  carga = el("script", { src: PLOTLY, onload: () => listo(false), onerror: () => listo(true) });
+  document.head.append(carga);
+}
+
+function reintentar() {
+  carga?.remove();
+  carga = null; fallo = false;
+  pendientes.add(pestana);
+  pintar();
+  $("a-" + pestana).focus();   // el botón pulsado desaparece
+}
+
+const espera = () => (fallo
+  ? el("div", { class: "vacio", role: "status" }, el("p", {}, "No se pudo cargar la gráfica. Revisa tu conexión; los datos siguen en la tabla."), el("button", { type: "button", class: "enlace", onclick: reintentar }, "Reintentar"))
+  : el("p", { class: "vacio" }, "Cargando gráfica…"));
+
 function dibujar(clave, trazas, layout, cab, filas, alClic) {
   const { fig, div } = lienzo(clave);
   fig.querySelector(".tabla-datos > div").replaceChildren(el("table", {}, el("thead", {}, el("tr", {}, cab.map((t) => el("th", { scope: "col" }, t)))),
     el("tbody", {}, filas.map((f) => el("tr", {}, f.map((v, i) => el(i ? "td" : "th", i ? {} : { scope: "row" }, String(v))))))));
   // Plotly suelta la altura un instante al cambiar el tamaño de la ventana.
   div.style.minHeight = filas.length ? `${layout.height}px` : "";
-  if (!filas.length) { Plotly.purge(div); div.replaceChildren(el("p", { class: "vacio" }, "Sin datos con estos filtros")); return; }
+  if (!filas.length) { window.Plotly?.purge(div); div.replaceChildren(el("p", { class: "vacio" }, "Sin datos con estos filtros")); return; }
+  if (!window.Plotly) { div.replaceChildren(espera()); return cargarPlotly(); }
   if (div.querySelector(".vacio")) div.replaceChildren();
   Plotly.react(div, trazas, base(layout), CONFIG).then(() => {
     div.removeAllListeners?.("plotly_click");
@@ -48,7 +70,7 @@ const barras = (datos, texto, color, globo, nombre = (d) => d.nombre) => {
 };
 const ejesBarras = (datos, extra) => ({ height: Math.max(150, datos.length * 32 + 24),
   xaxis: eje({ visible: false, range: [0, Math.max(1, ...datos.map((d) => d.valor)) * 1.16] }), yaxis: eje({ showgrid: false, tickfont: { color: TINTA }, ticksuffix: "  " }), ...extra });
-const nivelDe = (v) => (v <= 40 ? "baja" : v <= 70 ? "media" : "alta");
+const nivelDe = (v) => (v <= opciones.limites.baja ? "baja" : v <= opciones.limites.media ? "media" : "alta");
 const unidades = (n) => (n === 1 ? "1 restaurante" : `${n} restaurantes`);
 
 const PINTAR = {
@@ -57,7 +79,7 @@ const PINTAR = {
     dibujar("horario", [{ type: "scatter", mode: "lines+markers+text", x: h.map((x) => x.nombre), y: h.map((x) => x.media), text: h.map((x) => pct(x.media)), textposition: h.map((x, i) => (x.media < Math.max(h[i - 1]?.media ?? 0, h[i + 1]?.media ?? 0) && x.media <= Math.min(h[i - 1]?.media ?? 101, h[i + 1]?.media ?? 101) ? "bottom center" : "top center")),
       textfont: { color: TINTA, size: 14 }, line: { color: AZUL, width: 2 }, marker: { size: act.map((s) => (s ? 15 : 9)), color: AZUL, opacity: 1, line: { color: PAPEL, width: 2 } }, cliponaxis: false,
       hovertemplate: "<b>%{y:.1f} %</b><br>%{x}<extra></extra>" }],
-      { height: 270, margin: { l: 8, r: 24, t: 24, b: 8 }, yaxis: eje({ range: [0, 100], tickvals: [0, 40, 70, 100], ticksuffix: " %" }), xaxis: eje({ showgrid: false, tickfont: { color: TINTA }, range: [-0.4, h.length - 0.6] }) },
+      { height: 270, margin: { l: 8, r: 24, t: 24, b: 8 }, yaxis: eje({ range: [0, 100], tickvals: [0, op.limites.baja, op.limites.media, 100], ticksuffix: " %" }), xaxis: eje({ showgrid: false, tickfont: { color: TINTA }, range: [-0.4, h.length - 0.6] }) },
       ["Momento", "Promedio", "Restaurantes"], h.map((x) => [x.nombre, pct(x.media), x.n]));
     const s = [...a.horario].reverse(), hay = a.horario.some((x) => x.n);
     dibujar("saturacion", Object.entries(op.niveles).map(([k, nombre]) => ({ type: "bar", orientation: "h", name: nombre, y: s.map((x) => x.nombre), x: s.map((x) => x.niveles[k]),
@@ -113,11 +135,18 @@ let opciones, elegir, alternar, pestana = "ocupacion";
 export function iniciarGraficas(op, acciones) {
   opciones = op; ({ elegir, alternar } = acciones);
   $("criterio").addEventListener("change", () => PINTAR.ranking(ultimo));
+  // En el teléfono la sección está oculta: solo cuenta como cercana al abrir la vista Análisis.
+  new IntersectionObserver((entradas, obs) => {
+    if (!entradas.some((e) => e.isIntersecting)) return;
+    obs.disconnect();
+    cerca = true;
+    pintar();
+  }, { rootMargin: "200px 0px" }).observe(document.querySelector(".analisis"));
 }
 
 const visible = () => $("pa-" + pestana).offsetParent !== null;
 function pintar() {
-  if (!ultimo || !pendientes.has(pestana) || !visible()) return;
+  if (!cerca || !ultimo || !pendientes.has(pestana) || !visible()) return;
   pendientes.delete(pestana);
   PINTAR[pestana](ultimo, opciones);
 }

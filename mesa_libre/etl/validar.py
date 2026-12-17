@@ -103,8 +103,8 @@ def validar(crudo: pd.DataFrame) -> tuple[pd.DataFrame, list[str]]:
     for col in OPCIONALES:
         if col not in df:
             df[col] = ""
-    mala = (df["foto_url"] != "") & ~df["foto_url"].str.match(r"^(https?://|/static/)")
+    mala = (df["foto_url"] != "") & ~df["foto_url"].str.match(r"^(https://|/static/)")
     if mala.any():
-        avisos.append(f"foto_url no válida (id {df.loc[mala, 'id'].tolist()})")
+        avisos.append(f"foto_url no válida, usa https:// o /static/ (id {df.loc[mala, 'id'].tolist()})")
         df.loc[mala, "foto_url"] = ""
     return df.reset_index(drop=True), avisos

@@ -102,7 +102,9 @@ export function pintarDetalle(r, op, seleccionar) {
       el("span", { class: "barra" }, el("i", { style: `width:${h.pct ?? 0}%;background:${COLOR[h.nivel] ?? "transparent"}` })),
       el("b", {}, pct(h.pct) + (duda ? "*" : "")));
   });
-  const hayDuda = Object.values(r.horarios).some((h) => h.apertura === "dudoso");
+  const hay = (estadoApertura) => Object.values(r.horarios).some((h) => h.apertura === estadoApertura);
+  const nota = hay("dudoso") ? `* ${hay("cerrado") ? "Cerrado, o con una ocupación" : "Ocupación"} tan baja que el lugar podría estar cerrado. Confirma su horario.`
+    : hay("cerrado") && "* Cerrado en ese horario.";
   const fila = (x, yo) => el("tr", { class: yo ? "yo" : "" },
     el("th", { scope: "row" }, yo ? x.nombre : el("button", { type: "button", class: "enlace", onclick: () => seleccionar(x.id, "detalle") }, x.nombre)),
     el("td", {}, el("i", { class: "punto", style: `background:${COLOR[x.nivel] ?? "#9AA1AB"}` }), pct(x.ocupacion)), el("td", {}, calif(x.calificacion)), el("td", {}, pesos(x.precio_promedio_mxn)));
@@ -115,7 +117,7 @@ export function pintarDetalle(r, op, seleccionar) {
     el("dl", {}, dato("Cocina", r.tipo_cocina), dato("Precio promedio", pesos(r.precio_promedio_mxn)), dato("Zona", r.zona),
       dato("Municipio", r.municipio), dato("Dirección", r.direccion), dato("Distancia", r.distancia_km != null && km(r.distancia_km) + " en línea recta")),
     el("h3", {}, "Ocupación estimada"), el("ul", { class: "horarios" }, barras),
-    hayDuda && el("p", { class: "nota" }, "* Ocupación tan baja que el lugar podría estar cerrado. Confirma su horario."),
+    nota && el("p", { class: "nota" }, nota),
     el("p", { class: "mejor-hora" }, r.menor_ocupacion
       ? ["Horario con menor ocupación: ", el("b", {}, `${op.momentos[r.menor_ocupacion.momento]}, ${pct(r.menor_ocupacion.pct)}`)] : "No hay un horario con datos confiables."),
     botonRuta(r, estado.origen),

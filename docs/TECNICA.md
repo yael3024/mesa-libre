@@ -27,6 +27,7 @@ flowchart LR
 | Plotly.js | Gráficas interactivas que se sincronizan con los filtros |
 | SQLite | Restricciones de integridad sin servidor; se reconstruye desde el CSV |
 | Librerías guardadas en `static/vendor` | No depende de servidores externos |
+| Plotly se descarga al acercarse a Análisis | Es el archivo más pesado y el mapa no lo necesita |
 
 **Cuándo migrar a PostgreSQL con PostGIS:** varios editores a la vez, cuentas de usuario o historial de ocupación. Cambian `etl/flujo.py` y `repositorio.py`.
 
@@ -49,7 +50,8 @@ flowchart TD
 
 - **Al cambiar el CSV:** A a G, una sola vez.
 - **Con cada filtro u horario:** H a L.
-- **Errores graves:** archivo ilegible, columnas faltantes, o `id` vacío o repetido.
+- **Errores graves:** archivo ilegible, columnas faltantes, `id` vacío o repetido, o cocinas repetidas en el catálogo.
+- **Base dañada:** se guarda como `mesa_libre.db.corrupt` (solo la última), se anota en el registro y se reconstruye desde el CSV. Si solo está bloqueada, no se toca.
 - **Errores por celda:** el valor queda vacío, se avisa y no entra en los promedios. Nunca se inventa.
 
 ## Saturación
@@ -115,6 +117,12 @@ Mediciones repetidas por restaurante durante al menos 8 a 12 semanas: fecha y ho
 | ¿Cómo está cada lugar a cada hora? | Mapa de calor | 200 valores en una vista |
 
 Todas las gráficas de Plotly incluyen sus datos en tabla.
+
+## Caché y seguridad
+
+- **Librerías:** se guardan 30 días en el navegador, solo si su enlace lleva `?v=`. Al actualizar una, cambia su versión en `index.html`, `estilos.css` o `graficas.js`; las pruebas avisan si falta.
+- **JS y CSS propios:** el navegador comprueba en cada visita si cambiaron.
+- **Cabeceras** (`mesa_libre/__init__.py`): solo se ejecutan scripts propios y la página no se puede incrustar en otro sitio. Para usar un servicio externo, añádelo a `CSP`.
 
 ## Licencias
 

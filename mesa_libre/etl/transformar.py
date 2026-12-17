@@ -5,12 +5,22 @@ import pandas as pd
 
 from .. import config as c
 from ..geo import municipio_de
+from .validar import DatosInvalidos, extraer
+
+
+def _catalogo() -> pd.Series:
+    cat = extraer(c.COCINAS)
+    if not {"tipo_cocina", "categoria_cocina"} <= set(cat):
+        raise DatosInvalidos(["catalogos/cocinas.csv debe tener las columnas tipo_cocina y categoria_cocina"])
+    repetidas = sorted(cat.loc[cat["tipo_cocina"].duplicated(), "tipo_cocina"].unique())
+    if repetidas:
+        raise DatosInvalidos([f"Cocinas repetidas en catalogos/cocinas.csv: {', '.join(repetidas)}"])
+    return cat.set_index("tipo_cocina")["categoria_cocina"]
 
 
 def transformar(df: pd.DataFrame) -> tuple[pd.DataFrame, list[str]]:
     df, avisos = df.copy(), []
-    catalogo = pd.read_csv(c.COCINAS).set_index("tipo_cocina")["categoria_cocina"]
-    df["categoria_cocina"] = df["tipo_cocina"].map(catalogo)
+    df["categoria_cocina"] = df["tipo_cocina"].map(_catalogo())
     nuevas = sorted(df.loc[df["categoria_cocina"].isna(), "tipo_cocina"].unique())
     if nuevas:
         avisos.append(f"Cocinas sin categoría, agrégalas a catalogos/cocinas.csv: {', '.join(nuevas)}")
